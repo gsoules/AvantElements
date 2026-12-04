@@ -77,9 +77,11 @@ class ElementFields
         }
 
         // Don't let the user change an existing item's identifier because doing so would leave vestiges of
-        // the old identifier in the Elasticsearch indexes and in AWS S3. Instead of adding logic to do the
-        // necessary cleanup, simply prevent the situation from occurring.
+        // the old identifier in AWS S3. Instead of adding logic to do the necessary cleanup, simply prevent
+        // the situation from occurring unless the user is super and the site does not use S3.
         $identifierIsReadonly = !$isNewItem && $elementId == ItemMetadata::getIdentifierElementId() && !empty(ItemMetadata::getItemIdentifier($item));
+        if ($identifierIsReadonly && AvantCommon::userIsSuper() && !plugin_is_active('AvantS3'))
+            $identifierIsReadonly = false;
 
         if ($fieldIsReadonly || $identifierIsReadonly)
         {
